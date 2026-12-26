@@ -6,7 +6,7 @@ Repostr is an AI content repurposing tool. You upload a long-form video (podcast
 
 **Pipeline:** Video upload → Whisper transcription → LLM finds best moments → FFmpeg renders clips → User downloads ZIP.
 
-**Current status:** Scaffolded. Landing page, auth, dashboard shell exist. Core video processing pipeline is not built.
+**Current status:** Scaffolded + deployed. Landing page, auth, dashboard shell exist and are live. Core video processing pipeline is not built.
 
 ## Key Decisions Already Made
 
@@ -16,7 +16,21 @@ Repostr is an AI content repurposing tool. You upload a long-form video (podcast
 - **Storage:** Cloudflare R2 (zero egress fees)
 - **Payments:** Stripe (usage-based billing)
 - **Queue:** Inngest for background video jobs
-- **Deployment:** Not yet deployed (needs separate worker for video processing)
+
+## Live Deployment
+
+**URL:** https://repostr-production.up.railway.app
+
+| Field | Value |
+|---|---|
+| Project ID | `132b6aec-5445-4cc8-b776-ec47a03969a2` |
+| Service ID | `6bd9ff74-1198-4538-b69f-5b1d47b7a649` |
+| Environment | production |
+| Region | sfo |
+| Status | ✅ Online |
+| Last deployed | 2026-12-26 13:51 IST |
+
+> **⚠️ Env vars not yet configured** on Railway — Supabase, OpenAI, R2, Stripe all need to be added. Only `PORT` and Railway defaults are set.
 
 ## File Structure
 

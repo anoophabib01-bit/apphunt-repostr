@@ -157,6 +157,73 @@ User uploads video (MP4, MOV, up to 2hrs)
 - [ ] YouTube URL import (yt-dlp)
 - [ ] Team accounts
 
+## Railway Deployment
+
+Repostr is deployed on Railway.
+
+### Live URL
+
+**https://repostr-production.up.railway.app**
+
+### Railway Project Details
+
+| Field | Value |
+|---|---|
+| **Project name** | repostr |
+| **Project ID** | `132b6aec-5445-4cc8-b776-ec47a03969a2` |
+| **Environment** | production |
+| **Environment ID** | `e0d85b25-f1d6-43fe-9fe4-df76c80b2ea2` |
+| **Region** | sfo (San Francisco) |
+| **Status** | ✅ Online |
+| **Replicas** | 1 running, 0 crashed |
+
+### Service Details
+
+| Field | Value |
+|---|---|
+| **Service name** | repostr |
+| **Service ID** | `6bd9ff74-1198-4538-b69f-5b1d47b7a649` |
+| **Latest deployment ID** | `65d24dbc-64cc-42ec-be81-85ec382d24ea` |
+| **Deployment status** | ✅ SUCCESS |
+| **Last deployed** | 2026-12-26 13:51:19 IST |
+| **Public domain** | `repostr-production.up.railway.app` |
+| **Internal domain** | `repostr.railway.internal` |
+| **Port** | 3000 |
+| **Build system** | Nixpacks (auto-detected from package.json) |
+| **Start command** | `next start` |
+
+### Environment Variables on Railway
+
+Currently set:
+
+| Variable | Value |
+|---|---|
+| `PORT` | 3000 |
+| `RAILWAY_*` | Auto-injected by Railway |
+
+> **⚠️ Action required:** Supabase, OpenAI, R2, and Stripe env vars are **not yet configured**. Add them via:
+> ```bash
+> railway variables set NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+> railway variables set NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+> railway variables set SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+> railway variables set OPENAI_API_KEY=sk-...
+> railway variables set R2_ACCOUNT_ID=...
+> railway variables set R2_ACCESS_KEY_ID=...
+> railway variables set R2_SECRET_ACCESS_KEY=...
+> railway variables set R2_BUCKET_NAME=repostr-videos
+> ```
+
+### Common Commands
+
+```bash
+railway logs          # Tail live logs
+railway open          # Open in browser
+railway shell         # SSH into container
+railway redeploy      # Force redeploy
+railway variables     # List all env vars
+railway variables set KEY=value  # Set env var
+```
+
 ## Product Hunt Strategy
 
 - **Category:** AI Content Creation (5.6% top-5 rate)
