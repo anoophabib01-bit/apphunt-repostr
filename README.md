@@ -1,79 +1,170 @@
 # Repostr
 
-**One long-form video → a week of short-form clips, in your voice, ready to post**
+> One long-form video → a week of short-form clips, in your voice, ready to post.
 
-## Getting Started
+**Stack:** Next.js 16 · Supabase · OpenAI Whisper + GPT-4o · FFmpeg · Tailwind 4
 
-### Prerequisites
+---
 
-- Node.js 18+
-- Supabase account (free tier works)
-- OpenAI API key (for AI clip detection & caption generation)
+## What It Does
 
-### Setup
+Repostr takes a long-form video (podcast, webinar, YouTube) and automatically:
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
+1. **Transcribes** it with Whisper (timestamped, speaker-aware)
+2. **Finds the best moments** — LLM identifies compelling clips based on engagement heuristics (topic shifts, emotional peaks, pattern breaks)
+3. **Generates captions** — AI writes platform-optimized titles, descriptions, and hashtags for each clip
+4. **Renders clips** — FFmpeg extracts each segment, adds captions, exports as individual files
+5. **Bundles for download** — ZIP of all clips ready to upload to TikTok, Reels, Shorts
 
-2. Copy `.env.local.example` to `.env.local` and fill in your credentials:
-   ```bash
-   cp .env.local.example .env.local
-   ```
+**The pitch:** "Drop a podcast episode. Get 7 days of Reels, Shorts, and TikToks — hooks, captions, and titles included."
 
-3. Set up your Supabase project:
-   - Create a new project at [supabase.com](https://supabase.com)
-   - Run the migration in `supabase/migrations/001_initial.sql` in the SQL Editor
-   - Enable **Email** auth in Authentication > Providers
+## Quick Start
 
-4. Start the dev server:
-   ```bash
-   npm run dev
-   ```
+```bash
+git clone https://github.com/anoophabib01-bit/apphunt-repostr.git
+cd repostr
+npm install
+cp .env.local.example .env.local
+# Fill in Supabase + OpenAI + S3/R2 keys
+npm run dev
+```
 
-5. Open [http://localhost:3000](http://localhost:3000)
+Open http://localhost:3000
+
+## Required Environment Variables
+
+```env
+# Supabase
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
+SUPABASE_SERVICE_ROLE_KEY=eyJ...
+
+# OpenAI
+OPENAI_API_KEY=sk-...           # Whisper + GPT-4o
+
+# Storage (Cloudflare R2 or AWS S3)
+R2_ACCOUNT_ID=...
+R2_ACCESS_KEY_ID=...
+R2_SECRET_ACCESS_KEY=...
+R2_BUCKET_NAME=repostr-videos
+
+# Stripe
+STRIPE_SECRET_KEY=sk_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_...
+
+# Sentry
+SENTRY_DSN=https://...
+SENTRY_AUTH_TOKEN=...
+SENTRY_ORG=...
+SENTRY_PROJECT=repostr
+NEXT_PUBLIC_SENTRY_DSN=https_...
+
+# App
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
 
 ## Project Structure
 
 ```
-src/
-  app/
-    page.tsx         — Landing page
-    layout.tsx       — Root layout
-    globals.css      — Tailwind imports
-    dashboard/
-      page.tsx       — Main repurposing studio
-  lib/
-    db/
-      schema.ts      — TypeScript interfaces for DB tables
-supabase/
-  migrations/
-    001_initial.sql  — video_projects + clips tables with RLS
+repostr/
+├── src/app/
+│   ├── (auth)/
+│   │   ├── login/page.tsx
+│   │   └── signup/page.tsx
+│   ├── (dashboard)/
+│   │   ├── page.tsx              # Past projects list
+│   │   ├── new/page.tsx          # Upload new video
+│   │   └── [projectId]/page.tsx  # Clip review + export
+│   └── api/
+│       ├── auth/login/route.ts
+│       ├── auth/signup/route.ts
+│       └── checkout/route.ts
+├── src/components/
+│   ├── UploadZone.tsx             # Drag-and-drop upload
+│   ├── ClipCard.tsx               # Individual clip preview
+│   ├── ClipPlayer.tsx             # Video player with timeline
+│   ├── ProjectCard.tsx            # Dashboard project card
+│   └── VoiceProfileSetup.tsx      # Voice profile configuration
+├── src/lib/
+│   ├── auth.ts
+│   ├── db.ts                      # Supabase client
+│   ├── storage.ts                 # R2/S3 upload/download
+│   └── stripe.ts
+└── supabase/
+    └── migrations/001_initial.sql
 ```
 
-## Features
+## Video Processing Pipeline
 
-- Paste a YouTube/Vimeo URL or upload a video
-- AI analyzes the video and finds the best moments
-- Generates 5–10 short clips (15s–90s each)
-- Each clip comes with: title, caption, hashtags
-- Platform-specific formatting for TikTok, Instagram Reels, and YouTube Shorts
-- Download ready-to-post clips
+```
+User uploads video (MP4, MOV, up to 2hrs)
+         │
+         ▼
+   Store in R2/S3
+   Queue background job
+         │
+         ▼
+   1. Whisper transcription (timestamped)
+         │
+         ▼
+   2. LLM analyzes transcript for compelling moments
+      (topic shifts, emotional peaks, audience reactions)
+         │
+         ▼
+   3. LLM generates: clip boundaries, titles, captions, hashtags
+         │
+         ▼
+   4. FFmpeg extracts clips + burns captions
+         │
+         ▼
+   5. User previews → adjusts → exports ZIP
+```
 
 ## Tech Stack
 
-- Next.js 16 + React 19
-- Tailwind CSS v4
-- Supabase (auth + database)
-- OpenAI API (video analysis + clip generation)
-- Lucide React (icons)
+| Layer | Choice |
+|---|---|
+| Frontend | Next.js 16 + Tailwind 4 + shadcn/ui |
+| Auth | Supabase Auth |
+| Database | Supabase PostgreSQL |
+| Transcription | OpenAI Whisper API |
+| AI | OpenAI GPT-4o |
+| Voice cloning | ElevenLabs (optional) |
+| Video processing | FFmpeg + fluent-ffmpeg |
+| Storage | Cloudflare R2 (zero egress) |
+| Payments | Stripe |
+| Queue | Inngest |
+| Monitoring | Sentry |
+| Hosting | Vercel + separate worker for video |
 
-## Roadmap
+## Key Features
 
-- [ ] Video upload & processing pipeline
-- [ ] AI moment detection & clip generation
-- [ ] Caption & hashtag generation
-- [ ] Export to platform-ready formats
-- [ ] User project history
-- [ ] Bulk export / ZIP download
+### P0 (MVP)
+- [ ] Video upload (drag-and-drop + URL)
+- [ ] Whisper transcription
+- [ ] AI clip selection (3-7 clips per video)
+- [ ] Caption + title generation
+- [ ] Clip export (ZIP)
+
+### P1 (Soon)
+- [ ] Clip boundary editor (adjust start/end)
+- [ ] Voice profile (style reference for captions)
+- [ ] Project dashboard
+
+### P2 (Later)
+- [ ] Voice cloning (ElevenLabs)
+- [ ] YouTube URL import (yt-dlp)
+- [ ] Team accounts
+
+## Product Hunt Strategy
+
+- **Category:** AI Content Creation (5.6% top-5 rate)
+- **Tagline:** "One long-form video → a week of short-form clips, in your voice"
+- **Comment hook:** "Show us your best clip" — visual, shareable
+
+See the full strategy in the [apphunt-suite](https://github.com/anoophabib01-bit/apphunt-suite) repo.
+
+## License
+
+MIT
